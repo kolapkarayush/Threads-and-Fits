@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Threads & Fits — Online Store</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --text: #111111;
+      --muted: #666666;
+      --border: #e5e5e5;
+      --accent: #111111;
+      --danger: #d93025;
+      --success: #188038;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+    .cart-btn {
+      background: var(--accent); color: #fff; border: none; padding: 0.6rem 1.1rem;
+      border-radius: 999px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.5rem;
+    }
+    .cart-count { background: #fff; color: #111; border-radius: 50%; padding: 0.1rem 0.45rem; font-size: 0.8rem; }
+
+    /* Banner & Filters */
+    .shipping-bar { background: #111; color: #fff; text-align: center; padding: 0.45rem; font-size: 0.85rem; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 2rem 5%; }
+    .filters { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .filter-btn {
+      padding: 0.45rem 1rem; border: 1px solid var(--border); background: var(--surface);
+      border-radius: 999px; cursor: pointer; font-size: 0.9rem; font-weight: 500;
+    }
+    .filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Product Grid */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; display: flex; flex-direction: column; transition: transform 0.15s ease;
+    }
+    .card:hover { transform: translateY(-3px); }
+    .card-img { width: 100%; aspect-ratio: 4/5; object-fit: cover; background: #eee; }
+    .card-body { padding: 1rem; display: flex; flex-direction: column; flex: 1; }
+    .card-cat { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .card-title { font-size: 1.05rem; font-weight: 700; margin: 0.25rem 0; }
+    .price-row { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .price { font-weight: 700; font-size: 1.05rem; }
+    .compare { text-decoration: line-through; color: var(--muted); font-size: 0.85rem; }
+    .card-desc { font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; flex: 1; }
+    .btn {
+      width: 100%; padding: 0.7rem; background: var(--accent); color: #fff;
+      border: none; border-radius: 8px; font-weight: 600; cursor: pointer;
+    }
+    .btn:disabled { background: #ccc; cursor: not-allowed; }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+
+    /* Modals & Drawers */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 40;
+      display: none; justify-content: center; align-items: center; padding: 1rem;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: var(--surface); border-radius: 14px; max-width: 500px; width: 100%;
+      max-height: 90vh; overflow-y: auto; padding: 1.5rem; position: relative;
+    }
+    .close-btn {
+      position: absolute; top: 1rem; right: 1rem; background: none; border: none;
+      font-size: 1.4rem; cursor: pointer; color: var(--muted);
+    }
+    .variant-group { margin: 1rem 0; }
+    .variant-label { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; display: block; }
+    .chips { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .chip {
+      padding: 0.45rem 0.9rem; border: 1px solid var(--border); border-radius: 8px;
+      background: #fff; cursor: pointer; font-size: 0.85rem;
+    }
+    .chip.selected { border-color: #111; background: #111; color: #fff; }
+    .chip.oos { opacity: 0.4; text-decoration: line-through; cursor: not-allowed; }
+    .stock-note { font-size: 0.85rem; margin-bottom: 1rem; font-weight: 600; }
+
+    /* Cart Drawer */
+    .drawer-overlay { justify-content: flex-end; padding: 0; }
+    .drawer {
+      background: var(--surface); width: 100%; max-width: 420px; height: 100%;
+      padding: 1.5rem; display: flex; flex-direction: column; overflow-y: auto; position: relative;
+    }
+    .cart-items { flex: 1; margin: 1rem 0; display: flex; flex-direction: column; gap: 0.85rem; }
+    .cart-item { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; }
+    .qty-controls { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.3rem; }
+    .qty-btn { width: 26px; height: 26px; border: 1px solid var(--border); background: #fff; border-radius: 4px; cursor: pointer; }
+    .totals { border-top: 1px solid var(--border); padding-top: 1rem; margin-bottom: 1rem; font-size: 0.95rem; }
+    .totals div { display: flex; justify-content: space-between; margin-bottom: 0.35rem; }
+    .totals .grand { font-weight: 800; font-size: 1.1rem; margin-top: 0.5rem; }
+
+    /* Checkout Form */
+    .form-group { margin-bottom: 0.75rem; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 0.6rem; border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+    .status-msg { text-align: center; padding: 3rem 1rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <div class="shipping-bar" id="shippingBar">Loading store details...</div>
+
+  <header>
+    <div class="brand" id="storeBrand">Threads & Fits</div>
+    <button class="cart-btn" onclick="openCart()">
+      Cart <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </header>
+
+  <main class="container">
+    <div class="filters" id="categoryFilters"></div>
+    <div id="productGrid" class="grid">
+      <div class="status-msg">Loading catalog from Google Sheets...</div>
+    </div>
+  </main>
+
+  <!-- Product Variant Modal -->
+  <div class="overlay" id="productModal">
+    <div class="modal">
+      <button class="close-btn" onclick="closeModal('productModal')">×</button>
+      <h2 id="modalTitle" style="margin-bottom: 0.25rem;"></h2>
+      <div class="price-row">
+        <span class="price" id="modalPrice"></span>
+        <span class="compare" id="modalCompare"></span>
+      </div>
+      <p id="modalDesc" style="font-size: 0.9rem; color: var(--muted); margin-bottom: 0.5rem;"></p>
+      <p id="modalCare" style="font-size: 0.8rem; color: var(--muted); margin-bottom: 1rem;"></p>
+
+      <div class="variant-group">
+        <span class="variant-label">Select Variant (Color / Size)</span>
+        <div class="chips" id="variantChips"></div>
+      </div>
+      <div class="stock-note" id="stockNote"></div>
+      <button class="btn" id="addToCartBtn" onclick="addSelectedToCart()">Add to Cart</button>
+    </div>
+  </div>
+
+  <!-- Cart & Checkout Drawer -->
+  <div class="overlay drawer-overlay" id="cartDrawer">
+    <div class="drawer">
+      <button class="close-btn" onclick="closeModal('cartDrawer')">×</button>
+      <h2 style="margin-bottom: 0.5rem;">Your Cart</h2>
+      <div class="cart-items" id="cartItems"></div>
+
+      <div class="totals" id="cartTotals"></div>
+
+      <form id="checkoutForm" onsubmit="placeOrder(event)" style="display:none;">
+        <h3 style="margin-bottom: 0.75rem; font-size: 1rem;">Shipping Details</h3>
+        <div class="form-group"><label>Full Name *</label><input type="text" id="custName" required /></div>
+        <div class="form-row">
+          <div class="form-group"><label>Phone *</label><input type="tel" id="custPhone" required placeholder="+91..." /></div>
+          <div class="form-group"><label>Email</label><input type="email" id="custEmail" /></div>
+        </div>
+        <div class="form-group"><label>Street Address *</label><input type="text" id="custAddress" required /></div>
+        <div class="form-row">
+          <div class="form-group"><label>City *</label><input type="text" id="custCity" required /></div>
+          <div class="form-group"><label>State *</label><input type="text" id="custState" required /></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Pincode *</label><input type="text" id="custPincode" required /></div>
+          <div class="form-group">
+            <label>Payment Method</label>
+            <select id="paymentMethod">
+              <option value="COD">Cash on Delivery (COD)</option>
+              <option value="UPI">UPI (Pay on Confirmation)</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn" id="placeOrderBtn">Place Order</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP (/exec) URL BELOW
+    // =========================================================
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwk5EW51LhV-WV4P5r9bwtk2InEMotix6RAJ8hHenXVT1M_agXnkf7NNdI-4_cXJXkZxg/exec';
+
+    let storeSettings = {};
+    let allProducts = [];
+    let activeCategory = 'All';
+    let cart = JSON.parse(localStorage.getItem('tf_cart') || '[]');
+    let activeProduct = null;
+    let selectedVariant = null;
+
+    const PLACEHOLDER_IMG = 'https://placehold.co/600x750/eeeeee/555555?text=Threads+%26+Fits';
+
+    async function initStore() {
+      if (API_URL.includes('PASTE_YOUR_APPS_SCRIPT')) {
+        document.getElementById('productGrid').innerHTML =
+          '<div class="status-msg">Paste your Google Apps Script <b>/exec</b> URL into <code>API_URL</code> in <code>index.html</code> to load your products.</div>';
+        return;
+      }
+
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        if (data.status !== 'success') throw new Error(data.message);
+
+        storeSettings = data.store_settings || {};
+        allProducts = data.products || [];
+
+        if (storeSettings.Store_Name) {
+          document.getElementById('storeBrand').textContent = storeSettings.Store_Name;
+          document.title = storeSettings.Store_Name;
+        }
+        const freeAbove = Number(storeSettings.Free_Shipping_Above) || 0;
+        document.getElementById('shippingBar').textContent =
+          freeAbove > 0 ? `Free shipping on orders above ₹${freeAbove}` : 'Welcome to our store';
+
+        renderCategories();
+        renderProducts();
+        updateCartBadge();
+      } catch (err) {
+        document.getElementById('productGrid').innerHTML =
+          `<div class="status-msg" style="color:var(--danger);">Failed to load store: ${err.message}</div>`;
+      }
+    }
+
+    function renderCategories() {
+      const cats = ['All', ...new Set(allProducts.map(p => p.category).filter(Boolean))];
+      document.getElementById('categoryFilters').innerHTML = cats.map(c =>
+        `<button class="filter-btn ${c === activeCategory ? 'active' : ''}" onclick="setCategory('${c}')">${c}</button>`
+      ).join('');
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const filtered = activeCategory === 'All'
+        ? allProducts
+        : allProducts.filter(p => p.category === activeCategory);
+
+      if (!filtered.length) {
+        document.getElementById('productGrid').innerHTML = '<div class="status-msg">No products found.</div>';
+        return;
+      }
+
+      document.getElementById('productGrid').innerHTML = filtered.map(p => {
+        const img = (p.image_primary && p.image_primary.startsWith('http')) ? p.image_primary : PLACEHOLDER_IMG;
+        const totalStock = p.variants.reduce((sum, v) => sum + v.stock_qty, 0);
+        return `
+          <div class="card">
+            <img class="card-img" src="${img}" alt="${p.name}" onerror="this.src='${PLACEHOLDER_IMG}'" />
+            <div class="card-body">
+              <div class="card-cat">${p.category} • ${p.gender}</div>
+              <div class="card-title">${p.name}</div>
+              <div class="price-row">
+                <span class="price">₹${p.price_inr}</span>
+                ${p.compare_at_price_inr > p.price_inr ? `<span class="compare">₹${p.compare_at_price_inr}</span>` : ''}
+              </div>
+              <p class="card-desc">${p.description}</p>
+              <button class="btn" onclick="openProductModal('${p.product_id}')" ${totalStock <= 0 ? 'disabled' : ''}>
+                ${totalStock > 0 ? 'Select Size & Color' : 'Sold Out'}
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openProductModal(productId) {
+      activeProduct = allProducts.find(p => p.product_id === productId);
+      if (!activeProduct) return;
+
+      document.getElementById('modalTitle').textContent = activeProduct.name;
+      document.getElementById('modalPrice').textContent = `₹${activeProduct.price_inr}`;
+      document.getElementById('modalCompare').textContent =
+        activeProduct.compare_at_price_inr > activeProduct.price_inr ? `₹${activeProduct.compare_at_price_inr}` : '';
+      document.getElementById('modalDesc').textContent = activeProduct.description;
+      document.getElementById('modalCare').textContent = activeProduct.fabric_care ? `Care: ${activeProduct.fabric_care}` : '';
+
+      selectedVariant = activeProduct.variants.find(v => v.stock_qty > 0) || null;
+      renderVariantChips();
+      document.getElementById('productModal').classList.add('open');
+    }
+
+    function renderVariantChips() {
+      const container = document.getElementById('variantChips');
+      container.innerHTML = activeProduct.variants.map(v => {
+        const isOos = v.stock_qty <= 0;
+        const isSel = selectedVariant && selectedVariant.sku === v.sku;
+        return `<button class="chip ${isSel ? 'selected' : ''} ${isOos ? 'oos' : ''}"
+          ${isOos ? 'disabled' : `onclick="selectVariant('${v.sku}')"`}>
+          ${v.color} / ${v.size}
+        </button>`;
+      }).join('');
+
+      const note = document.getElementById('stockNote');
+      const btn = document.getElementById('addToCartBtn');
+      if (selectedVariant) {
+        note.textContent = `${selectedVariant.status} (${selectedVariant.stock_qty} available)`;
+        note.style.color = selectedVariant.stock_qty <= 5 ? 'var(--danger)' : 'var(--success)';
+        btn.disabled = false;
+      } else {
+        note.textContent = 'Out of stock';
+        note.style.color = 'var(--danger)';
+        btn.disabled = true;
+      }
+    }
+
+    function selectVariant(sku) {
+      selectedVariant = activeProduct.variants.find(v => v.sku === sku);
+      renderVariantChips();
+    }
+
+    function addSelectedToCart() {
+      if (!activeProduct || !selectedVariant) return;
+      const existing = cart.find(i => i.sku === selectedVariant.sku);
+      if (existing) {
+        if (existing.qty < selectedVariant.stock_qty) existing.qty += 1;
+        else alert(`Only ${selectedVariant.stock_qty} available in stock.`);
+      } else {
+        cart.push({
+          sku: selectedVariant.sku,
+          name: activeProduct.name,
+          variantLabel: `${selectedVariant.color} / ${selectedVariant.size}`,
+          price: activeProduct.price_inr,
+          maxStock: selectedVariant.stock_qty,
+          qty: 1
+        });
+      }
+      saveCart();
+      closeModal('productModal');
+      openCart();
+    }
+
+    function openCart() {
+      renderCart();
+      document.getElementById('cartDrawer').classList.add('open');
+    }
+
+    function renderCart() {
+      const list = document.getElementById('cartItems');
+      const totals = document.getElementById('cartTotals');
+      const form = document.getElementById('checkoutForm');
+
+      if (!cart.length) {
+        list.innerHTML = '<div class="status-msg">Your cart is empty.</div>';
+        totals.innerHTML = '';
+        form.style.display = 'none';
+        return;
+      }
+
+      form.style.display = 'block';
+      list.innerHTML = cart.map((item, idx) => `
+        <div class="cart-item">
+          <div>
+            <div style="font-weight:600; font-size:0.95rem;">${item.name}</div>
+            <div style="font-size:0.8rem; color:var(--muted);">${item.variantLabel} • ₹${item.price}</div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="updateQty(${idx}, -1)">-</button>
+              <span>${item.qty}</span>
+              <button class="qty-btn" onclick="updateQty(${idx}, 1)">+</button>
+            </div>
+          </div>
+          <div style="font-weight:700;">₹${item.price * item.qty}</div>
+        </div>
+      `).join('');
+
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const flatShip = Number(storeSettings.Flat_Shipping_Fee) || 0;
+      const freeAbove = Number(storeSettings.Free_Shipping_Above) || 0;
+      const shipping = (freeAbove > 0 && subtotal >= freeAbove) ? 0 : flatShip;
+
+      totals.innerHTML = `
+        <div><span>Subtotal</span><span>₹${subtotal}</span></div>
+        <div><span>Shipping</span><span>${shipping === 0 ? 'FREE' : '₹' + shipping}</span></div>
+        <div class="grand"><span>Total</span><span>₹${subtotal + shipping}</span></div>
+      `;
+    }
+
+    function updateQty(idx, delta) {
+      const item = cart[idx];
+      const next = item.qty + delta;
+      if (next <= 0) cart.splice(idx, 1);
+      else if (next <= item.maxStock) item.qty = next;
+      saveCart();
+      renderCart();
+    }
+
+    async function placeOrder(e) {
+      e.preventDefault();
+      const btn = document.getElementById('placeOrderBtn');
+      btn.disabled = true;
+      btn.textContent = 'Placing Order...';
+
+      const payload = {
+        customer: {
+          name: document.getElementById('custName').value.trim(),
+          phone: document.getElementById('custPhone').value.trim(),
+          email: document.getElementById('custEmail').value.trim(),
+          address: document.getElementById('custAddress').value.trim(),
+          city: document.getElementById('custCity').value.trim(),
+          state: document.getElementById('custState').value.trim(),
+          pincode: document.getElementById('custPincode').value.trim()
+        },
+        payment_method: document.getElementById('paymentMethod').value,
+        items: cart.map(i => ({ sku: i.sku, qty: i.qty }))
+      };
+
+      try {
+        // text/plain avoids CORS preflight issues with Google Apps Script
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.status !== 'success') throw new Error(data.message);
+
+        alert(`Order Confirmed!\nOrder ID: ${data.order_id}\nTotal: ₹${data.total_inr}`);
+        cart = [];
+        saveCart();
+        document.getElementById('checkoutForm').reset();
+        closeModal('cartDrawer');
+        initStore(); // Refresh live stock counts from Google Sheets
+      } catch (err) {
+        alert(`Order failed: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Place Order';
+      }
+    }
+
+    function saveCart() {
+      localStorage.setItem('tf_cart', JSON.stringify(cart));
+      updateCartBadge();
+    }
+    function updateCartBadge() {
+      document.getElementById('cartCount').textContent = cart.reduce((s, i) => s + i.qty, 0);
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    initStore();
+  </script>
+</body>
+</html>

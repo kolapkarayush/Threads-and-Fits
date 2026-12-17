@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
   <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Allura&display=swap" rel="stylesheet" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Threads & Fits — Online Store</title>
@@ -35,8 +38,22 @@
     }
     .brand {
       display: flex; align-items: center; gap: 0.65rem;
-      font-size: 1.25rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;
-      color: var(--accent); text-decoration: none;
+      color: #ffffff;
+      text-decoration: none;
+    }
+    .brand, #storeBrand {
+      font-family: 'Allura', cursive;
+      font-size: 1.75rem;               /* Cursive fonts run smaller, so bump the size */
+      font-weight: 100;
+      font-style: normal;              /* Cursive is already naturally slanted */
+      letter-spacing: 0.02em;          /* Keeps the cursive strokes connected */
+      text-transform: none;            /* Title Case looks much better than ALL CAPS */
+      line-height: 1.1;
+    }
+    #storeBrand {
+      text-decoration-color: var(--accent);
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 6px;
     }
     .brand img { height: 40px; width: auto; object-fit: contain; display: block; }
     .cart-btn {

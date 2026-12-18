@@ -43,11 +43,11 @@
     }
     .brand, #storeBrand {
       font-family: 'Allura', cursive;
-      font-size: 1.75rem;               /* Cursive fonts run smaller, so bump the size */
+      font-size: 1.75rem;
       font-weight: 100;
-      font-style: normal;              /* Cursive is already naturally slanted */
-      letter-spacing: 0.02em;          /* Keeps the cursive strokes connected */
-      text-transform: none;            /* Title Case looks much better than ALL CAPS */
+      font-style: normal;
+      letter-spacing: 0.02em;
+      text-transform: none;
       line-height: 1.1;
     }
     #storeBrand {
@@ -81,7 +81,31 @@
       overflow: hidden; display: flex; flex-direction: column; transition: transform 0.15s ease, border-color 0.15s ease;
     }
     .card:hover { transform: translateY(-4px); border-color: var(--accent); }
-    .card-img { width: 100%; aspect-ratio: 4/5; object-fit: cover; background: var(--surface-2); }
+    .card-img-wrap {
+      position: relative; width: 100%; aspect-ratio: 4/5;
+      overflow: hidden; background: var(--surface-2);
+    }
+    .card-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .card-img-secondary {
+      position: absolute; inset: 0; opacity: 0; transition: opacity 0.25s ease;
+    }
+    .card:hover .card-img-secondary { opacity: 1; }
+
+    /* Modal Image Gallery */
+    .modal-gallery { margin-bottom: 1rem; }
+    .modal-main-img {
+      width: 100%; aspect-ratio: 4/5; max-height: 360px; object-fit: cover;
+      border-radius: 10px; background: var(--surface-2); display: block;
+    }
+    .modal-thumbs { display: flex; gap: 0.5rem; margin-top: 0.6rem; }
+    .modal-thumb {
+      width: 58px; height: 72px; object-fit: cover; border-radius: 6px;
+      cursor: pointer; border: 2px solid transparent; opacity: 0.65; transition: all 0.15s ease;
+    }
+    .modal-thumb.active, .modal-thumb:hover { border-color: var(--accent); opacity: 1; }
+
     .card-body { padding: 1rem; display: flex; flex-direction: column; flex: 1; }
     .card-cat { font-size: 0.75rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
     .card-title { font-size: 1.05rem; font-weight: 700; margin: 0.25rem 0; color: var(--text); }
@@ -108,7 +132,7 @@
     }
     .close-btn {
       position: absolute; top: 1rem; right: 1rem; background: none; border: none;
-      font-size: 1.5rem; cursor: pointer; color: var(--muted);
+      font-size: 1.5rem; cursor: pointer; color: var(--muted); z-index: 2;
     }
     .close-btn:hover { color: var(--accent); }
     .variant-group { margin: 1rem 0; }
@@ -173,6 +197,10 @@
   <div class="overlay" id="productModal">
     <div class="modal">
       <button class="close-btn" onclick="closeModal('productModal')">×</button>
+      <div class="modal-gallery" id="modalGallery">
+        <img class="modal-main-img" id="modalMainImg" src="" alt="" referrerpolicy="no-referrer" />
+        <div class="modal-thumbs" id="modalThumbs"></div>
+      </div>
       <h2 id="modalTitle" style="margin-bottom: 0.25rem;"></h2>
       <div class="price-row">
         <span class="price" id="modalPrice"></span>
@@ -227,9 +255,6 @@
   </div>
 
   <script>
-    // =========================================================
-    // PASTE YOUR GOOGLE APPS SCRIPT WEB APP (/exec) URL BELOW
-    // =========================================================
     const API_URL = 'https://script.google.com/macros/s/AKfycbwk5EW51LhV-WV4P5r9bwtk2InEMotix6RAJ8hHenXVT1M_agXnkf7NNdI-4_cXJXkZxg/exec';
 
     let storeSettings = {};
@@ -297,11 +322,15 @@
       }
 
       document.getElementById('productGrid').innerHTML = filtered.map(p => {
-        const img = (p.image_primary && p.image_primary.startsWith('http')) ? p.image_primary : PLACEHOLDER_IMG;
+        const imgPrimary = (p.image_primary && p.image_primary.startsWith('http')) ? p.image_primary : PLACEHOLDER_IMG;
+        const imgSecondary = (p.image_secondary && p.image_secondary.startsWith('http')) ? p.image_secondary : '';
         const totalStock = p.variants.reduce((sum, v) => sum + v.stock_qty, 0);
         return `
           <div class="card">
-            <img class="card-img" src="${img}" alt="${p.name}" onerror="this.src='${PLACEHOLDER_IMG}'" />
+            <div class="card-img-wrap">
+              <img src="${imgPrimary}" alt="${p.name}" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='${PLACEHOLDER_IMG}'" />
+              ${imgSecondary ? `<img class="card-img-secondary" src="${imgSecondary}" alt="${p.name} alternate view" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />` : ''}
+            </div>
             <div class="card-body">
               <div class="card-cat">${p.category} • ${p.gender}</div>
               <div class="card-title">${p.name}</div>
@@ -322,6 +351,21 @@
       activeProduct = allProducts.find(p => p.product_id === productId);
       if (!activeProduct) return;
 
+      const imgs = [activeProduct.image_primary, activeProduct.image_secondary]
+        .filter(u => u && u.startsWith('http'));
+      const galleryImgs = imgs.length ? imgs : [PLACEHOLDER_IMG];
+
+      const mainImg = document.getElementById('modalMainImg');
+      mainImg.src = galleryImgs[0];
+      mainImg.alt = activeProduct.name;
+
+      document.getElementById('modalThumbs').innerHTML = galleryImgs.length > 1
+        ? galleryImgs.map((src, i) => `
+            <img class="modal-thumb ${i === 0 ? 'active' : ''}" src="${src}" referrerpolicy="no-referrer"
+                 onclick="switchModalImg('${src}', this)" onerror="this.remove()" />
+          `).join('')
+        : '';
+
       document.getElementById('modalTitle').textContent = activeProduct.name;
       document.getElementById('modalPrice').textContent = `₹${activeProduct.price_inr}`;
       document.getElementById('modalCompare').textContent =
@@ -332,6 +376,12 @@
       selectedVariant = activeProduct.variants.find(v => v.stock_qty > 0) || null;
       renderVariantChips();
       document.getElementById('productModal').classList.add('open');
+    }
+
+    function switchModalImg(src, el) {
+      document.getElementById('modalMainImg').src = src;
+      document.querySelectorAll('.modal-thumb').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
     }
 
     function renderVariantChips() {

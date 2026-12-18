@@ -10,15 +10,15 @@
   <title>Threads & Fits — Online Store</title>
   <style>
     :root {
-      --bg: #0b0b0c;          /* Deep matte black background */
-      --surface: #161618;     /* Charcoal cards, header & modals */
-      --surface-2: #202024;   /* Inputs & subtle surfaces */
-      --text: #f5f5f5;        /* Crisp off-white text */
-      --muted: #a1a1aa;       /* Secondary gray text */
-      --border: #2c2c30;      /* Dark subtle borders */
-      --accent: #facc15;      /* Vibrant streetwear yellow */
-      --accent-hover: #eab308;/* Darker yellow on hover */
-      --accent-text: #0b0b0c; /* Black text on yellow buttons */
+      --bg: #0b0b0c;          /* Matte black background */
+      --surface: #161618;     /* Charcoal cards & modals */
+      --surface-2: #222225;   /* Inputs & chips */
+      --text: #ffffff;        /* Pure white text */
+      --muted: #a1a1aa;       /* Soft gray secondary text */
+      --border: #2c2c30;      /* Subtle dark borders */
+      --accent: #ffffff;      /* Crisp white buttons, prices & underline */
+      --accent-hover: #d4d4d8;/* Light gray on hover */
+      --accent-text: #0b0b0c; /* Black text on white buttons */
       --danger: #f87171;
       --success: #4ade80;
     }
@@ -395,7 +395,7 @@
       const form = document.getElementById('checkoutForm');
 
       if (!cart.length) {
-        list.innerHTML = '<div class="status-msg">Your cart is empty.</div>';
+        list.innerHTML = '<div class="status-msg">Your cart is empty!</div>';
         totals.innerHTML = '';
         form.style.display = 'none';
         return;

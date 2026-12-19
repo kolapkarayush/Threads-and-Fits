@@ -10,15 +10,15 @@
   <title>Threads & Fits — Online Store</title>
   <style>
     :root {
-      --bg: #0b0b0c;          /* Matte black background */
-      --surface: #161618;     /* Charcoal cards & modals */
-      --surface-2: #222225;   /* Inputs & chips */
-      --text: #ffffff;        /* Pure white text */
-      --muted: #a1a1aa;       /* Soft gray secondary text */
-      --border: #2c2c30;      /* Subtle dark borders */
-      --accent: #ffffff;      /* Crisp white buttons, prices & underline */
-      --accent-hover: #d4d4d8;/* Light gray on hover */
-      --accent-text: #0b0b0c; /* Black text on white buttons */
+      --bg: #0b0b0c;
+      --surface: #161618;
+      --surface-2: #222225;
+      --text: #ffffff;
+      --muted: #a1a1aa;
+      --border: #2c2c30;
+      --accent: #ffffff;
+      --accent-hover: #d4d4d8;
+      --accent-text: #0b0b0c;
       --danger: #f87171;
       --success: #4ade80;
     }
@@ -34,21 +34,16 @@
       position: sticky; top: 0; z-index: 20;
       background: rgba(11, 11, 12, 0.92); backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 0.85rem 5%; display: flex; justify-content: space-between; align-items: center;
+      padding: 0.85rem 5%; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
     }
     .brand {
       display: flex; align-items: center; gap: 0.65rem;
-      color: #ffffff;
-      text-decoration: none;
+      color: #ffffff; text-decoration: none;
     }
     .brand, #storeBrand {
       font-family: 'Allura', cursive;
-      font-size: 1.75rem;
-      font-weight: 100;
-      font-style: normal;
-      letter-spacing: 0.02em;
-      text-transform: none;
-      line-height: 1.1;
+      font-size: 1.75rem; font-weight: 100; font-style: normal;
+      letter-spacing: 0.02em; text-transform: none; line-height: 1.1;
     }
     #storeBrand {
       text-decoration-color: var(--accent);
@@ -56,6 +51,13 @@
       text-underline-offset: 6px;
     }
     .brand img { height: 40px; width: auto; object-fit: contain; display: block; }
+    .header-actions { display: flex; align-items: center; gap: 0.65rem; }
+    .account-btn {
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+      padding: 0.52rem 1rem; border-radius: 999px; font-weight: 600; font-size: 0.9rem;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .account-btn:hover { border-color: var(--accent); color: var(--accent); }
     .cart-btn {
       background: var(--accent); color: var(--accent-text); border: none; padding: 0.55rem 1.1rem;
       border-radius: 999px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 0.5rem;
@@ -85,12 +87,8 @@
       position: relative; width: 100%; aspect-ratio: 4/5;
       overflow: hidden; background: var(--surface-2);
     }
-    .card-img-wrap img {
-      width: 100%; height: 100%; object-fit: cover; display: block;
-    }
-    .card-img-secondary {
-      position: absolute; inset: 0; opacity: 0; transition: opacity 0.25s ease;
-    }
+    .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .card-img-secondary { position: absolute; inset: 0; opacity: 0; transition: opacity 0.25s ease; }
     .card:hover .card-img-secondary { opacity: 1; }
 
     /* Modal Image Gallery */
@@ -119,6 +117,11 @@
     }
     .btn:hover:not(:disabled) { background: var(--accent-hover); }
     .btn:disabled { background: #333; color: #777; cursor: not-allowed; }
+    .btn-outline {
+      width: 100%; padding: 0.65rem; background: transparent; color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; font-weight: 600; cursor: pointer;
+    }
+    .btn-outline:hover { border-color: var(--accent); }
 
     /* Modals & Drawers */
     .overlay {
@@ -146,7 +149,7 @@
     .chip.oos { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; }
     .stock-note { font-size: 0.85rem; margin-bottom: 1rem; font-weight: 600; }
 
-    /* Cart Drawer */
+    /* Drawers */
     .drawer-overlay { justify-content: flex-end; padding: 0; }
     .drawer {
       background: var(--surface); border-left: 1px solid var(--border); width: 100%; max-width: 420px; height: 100%;
@@ -160,7 +163,28 @@
     .totals div { display: flex; justify-content: space-between; margin-bottom: 0.35rem; }
     .totals .grand { font-weight: 800; font-size: 1.15rem; margin-top: 0.5rem; color: var(--accent); }
 
-    /* Checkout Form */
+    /* Account & Orders */
+    .profile-box {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 1rem; margin: 1rem 0; font-size: 0.88rem;
+    }
+    .order-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.9rem; margin-bottom: 0.75rem; font-size: 0.85rem;
+    }
+    .order-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
+    .status-pill {
+      font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 999px;
+      background: var(--accent); color: var(--accent-text); text-transform: uppercase;
+    }
+    .otp-input { text-align: center; font-size: 1.4rem !important; letter-spacing: 0.4em; font-weight: 700; }
+    .link-btn {
+      background: none; border: none; color: var(--muted); text-decoration: underline;
+      cursor: pointer; font-size: 0.85rem; margin-top: 0.75rem; display: inline-block;
+    }
+    .link-btn:hover { color: var(--text); }
+
+    /* Forms */
     .form-group { margin-bottom: 0.75rem; }
     .form-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--muted); }
     .form-group input, .form-group select {
@@ -170,6 +194,7 @@
     .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--accent); }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
     .status-msg { text-align: center; padding: 3rem 1rem; color: var(--muted); }
+    .auth-msg { font-size: 0.85rem; margin-bottom: 0.75rem; min-height: 1.2rem; }
   </style>
 </head>
 <body>
@@ -181,9 +206,12 @@
       <img src="logo.png" alt="Threads & Fits Logo" />
       <span id="storeBrand">Threads & Fits</span>
     </a>
-    <button class="cart-btn" onclick="openCart()">
-      Cart <span class="cart-count" id="cartCount">0</span>
-    </button>
+    <div class="header-actions">
+      <button class="account-btn" id="accountBtn" onclick="openAccount()">Login</button>
+      <button class="cart-btn" onclick="openCart()">
+        Cart <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
   </header>
 
   <main class="container">
@@ -218,6 +246,49 @@
     </div>
   </div>
 
+  <!-- Login Modal (Email OTP) -->
+  <div class="overlay" id="loginModal">
+    <div class="modal" style="max-width: 400px;">
+      <button class="close-btn" onclick="closeModal('loginModal')">×</button>
+      <h2 style="margin-bottom: 0.35rem;">Sign In</h2>
+      <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem;">
+        Enter your email to receive a 6-digit login code. No password needed.
+      </p>
+      <div class="auth-msg" id="authMsg"></div>
+
+      <form id="otpStep1" onsubmit="sendOtp(event)">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" required placeholder="you@example.com" />
+        </div>
+        <button type="submit" class="btn" id="sendOtpBtn">Send Login Code</button>
+      </form>
+
+      <form id="otpStep2" onsubmit="verifyOtp(event)" style="display:none;">
+        <div class="form-group">
+          <label>6-Digit Code sent to <span id="otpEmailLabel" style="color:var(--text);"></span></label>
+          <input type="text" id="loginOtp" class="otp-input" maxlength="6" inputmode="numeric" required placeholder="000000" />
+        </div>
+        <button type="submit" class="btn" id="verifyOtpBtn">Verify & Sign In</button>
+        <button type="button" class="link-btn" onclick="resetLoginModal()">Use a different email</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- My Account Drawer -->
+  <div class="overlay drawer-overlay" id="accountDrawer">
+    <div class="drawer">
+      <button class="close-btn" onclick="closeModal('accountDrawer')">×</button>
+      <h2>My Account</h2>
+      <div class="profile-box" id="accountProfile"></div>
+
+      <h3 style="font-size: 0.95rem; margin-bottom: 0.75rem;">Order History</h3>
+      <div id="accountOrders" style="flex: 1;"></div>
+
+      <button class="btn-outline" style="margin-top: 1rem;" onclick="logoutUser()">Sign Out</button>
+    </div>
+  </div>
+
   <!-- Cart & Checkout Drawer -->
   <div class="overlay drawer-overlay" id="cartDrawer">
     <div class="drawer">
@@ -232,7 +303,7 @@
         <div class="form-group"><label>Full Name *</label><input type="text" id="custName" required /></div>
         <div class="form-row">
           <div class="form-group"><label>Phone *</label><input type="tel" id="custPhone" required placeholder="+91..." /></div>
-          <div class="form-group"><label>Email</label><input type="email" id="custEmail" /></div>
+          <div class="form-group"><label>Email *</label><input type="email" id="custEmail" required /></div>
         </div>
         <div class="form-group"><label>Street Address *</label><input type="text" id="custAddress" required /></div>
         <div class="form-row">
@@ -261,18 +332,24 @@
     let allProducts = [];
     let activeCategory = 'All';
     let cart = JSON.parse(localStorage.getItem('tf_cart') || '[]');
+    let authSession = JSON.parse(localStorage.getItem('tf_session') || 'null'); // { email, token }
+    let currentUser = null;
+    let userOrders = [];
     let activeProduct = null;
     let selectedVariant = null;
 
     const PLACEHOLDER_IMG = 'https://placehold.co/600x750/eeeeee/555555?text=Threads+%26+Fits';
 
-    async function initStore() {
-      if (API_URL.includes('PASTE_YOUR_APPS_SCRIPT')) {
-        document.getElementById('productGrid').innerHTML =
-          '<div class="status-msg">Paste your Google Apps Script <b>/exec</b> URL into <code>API_URL</code> in <code>index.html</code> to load your products.</div>';
-        return;
-      }
+    async function apiPost(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
 
+    async function initStore() {
       try {
         const res = await fetch(API_URL);
         const data = await res.json();
@@ -292,12 +369,193 @@
         renderCategories();
         renderProducts();
         updateCartBadge();
+
+        if (authSession && authSession.email && authSession.token) {
+          restoreSession();
+        }
       } catch (err) {
         document.getElementById('productGrid').innerHTML =
           `<div class="status-msg" style="color:var(--danger);">Failed to load store: ${err.message}</div>`;
       }
     }
 
+    // ==========================================
+    // AUTH & ACCOUNT LOGIC
+    // ==========================================
+    async function restoreSession() {
+      try {
+        const data = await apiPost({
+          action: 'get_profile',
+          email: authSession.email,
+          token: authSession.token
+        });
+        if (data.status === 'success') {
+          currentUser = data.customer;
+          userOrders = data.orders || [];
+          updateAccountButton();
+        } else {
+          clearLocalSession();
+        }
+      } catch (e) {
+        clearLocalSession();
+      }
+    }
+
+    function updateAccountButton() {
+      const btn = document.getElementById('accountBtn');
+      if (currentUser) {
+        const label = currentUser.name ? currentUser.name.split(' ')[0] : 'Account';
+        btn.textContent = label;
+      } else {
+        btn.textContent = 'Login';
+      }
+    }
+
+    function openAccount() {
+      if (currentUser) {
+        renderAccountDrawer();
+        document.getElementById('accountDrawer').classList.add('open');
+      } else {
+        resetLoginModal();
+        document.getElementById('loginModal').classList.add('open');
+      }
+    }
+
+    function resetLoginModal() {
+      document.getElementById('otpStep1').style.display = 'block';
+      document.getElementById('otpStep2').style.display = 'none';
+      document.getElementById('authMsg').textContent = '';
+      document.getElementById('loginOtp').value = '';
+    }
+
+    async function sendOtp(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const btn = document.getElementById('sendOtpBtn');
+      const msg = document.getElementById('authMsg');
+      btn.disabled = true;
+      btn.textContent = 'Sending Code...';
+      msg.textContent = '';
+
+      try {
+        const data = await apiPost({ action: 'send_otp', email });
+        if (data.status !== 'success') throw new Error(data.message);
+
+        document.getElementById('otpEmailLabel').textContent = email;
+        document.getElementById('otpStep1').style.display = 'none';
+        document.getElementById('otpStep2').style.display = 'block';
+        msg.style.color = 'var(--success)';
+        msg.textContent = 'Code sent! Check your inbox (and spam folder).';
+      } catch (err) {
+        msg.style.color = 'var(--danger)';
+        msg.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send Login Code';
+      }
+    }
+
+    async function verifyOtp(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const code = document.getElementById('loginOtp').value.trim();
+      const btn = document.getElementById('verifyOtpBtn');
+      const msg = document.getElementById('authMsg');
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+
+      try {
+        const data = await apiPost({ action: 'verify_otp', email, code });
+        if (data.status !== 'success') throw new Error(data.message);
+
+        authSession = { email: data.customer.email, token: data.token };
+        localStorage.setItem('tf_session', JSON.stringify(authSession));
+        currentUser = data.customer;
+        userOrders = data.orders || [];
+
+        updateAccountButton();
+        closeModal('loginModal');
+        renderAccountDrawer();
+        document.getElementById('accountDrawer').classList.add('open');
+      } catch (err) {
+        msg.style.color = 'var(--danger)';
+        msg.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify & Sign In';
+      }
+    }
+
+    function renderAccountDrawer() {
+      const p = currentUser;
+      const addr = [p.address, p.city, p.state, p.pincode].filter(Boolean).join(', ');
+      document.getElementById('accountProfile').innerHTML = `
+        <div style="font-weight:700; font-size:1rem;">${p.name || 'Welcome!'}</div>
+        <div style="color:var(--muted);">${p.email}</div>
+        ${p.phone ? `<div style="margin-top:0.35rem;">Phone: ${p.phone}</div>` : ''}
+        ${addr ? `<div style="color:var(--muted); margin-top:0.2rem;">${addr}</div>` : '<div style="color:var(--muted); margin-top:0.35rem;">Your shipping address will be saved on your first order.</div>'}
+      `;
+
+      const ordersEl = document.getElementById('accountOrders');
+      if (!userOrders.length) {
+        ordersEl.innerHTML = '<div class="status-msg" style="padding:1.5rem 0;">No orders placed yet.</div>';
+        return;
+      }
+
+      ordersEl.innerHTML = userOrders.map(o => `
+        <div class="order-card">
+          <div class="order-top">
+            <strong>${o.order_id}</strong>
+            <span class="status-pill">${o.order_status}</span>
+          </div>
+          <div style="color:var(--muted); margin-bottom:0.4rem;">${o.order_date} • ${o.payment_method} (${o.payment_status})</div>
+          <div style="margin-bottom:0.35rem;">
+            ${o.items.map(i => `${i.sku} × ${i.qty}`).join('<br/>')}
+          </div>
+          <div style="display:flex; justify-content:space-between; font-weight:700; border-top:1px solid var(--border); padding-top:0.4rem;">
+            <span>Total</span><span>₹${o.total_inr}</span>
+          </div>
+          ${o.tracking_number ? `<div style="margin-top:0.35rem; color:var(--success); font-size:0.8rem;">Tracking: ${o.tracking_number}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    async function logoutUser() {
+      if (authSession) {
+        try { await apiPost({ action: 'logout', email: authSession.email, token: authSession.token }); } catch (e) {}
+      }
+      clearLocalSession();
+      closeModal('accountDrawer');
+    }
+
+    function clearLocalSession() {
+      authSession = null;
+      currentUser = null;
+      userOrders = [];
+      localStorage.removeItem('tf_session');
+      updateAccountButton();
+    }
+
+    function autofillCheckout() {
+      if (!currentUser) return;
+      const fields = {
+        custName: currentUser.name,
+        custPhone: currentUser.phone,
+        custEmail: currentUser.email,
+        custAddress: currentUser.address,
+        custCity: currentUser.city,
+        custState: currentUser.state,
+        custPincode: currentUser.pincode
+      };
+      Object.entries(fields).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el && val && !el.value) el.value = val;
+      });
+    }
+
+    // ==========================================
+    // CATALOG & CART LOGIC
+    // ==========================================
     function renderCategories() {
       const cats = ['All', ...new Set(allProducts.map(p => p.category).filter(Boolean))];
       document.getElementById('categoryFilters').innerHTML = cats.map(c =>
@@ -436,6 +694,7 @@
 
     function openCart() {
       renderCart();
+      autofillCheckout();
       document.getElementById('cartDrawer').classList.add('open');
     }
 
@@ -495,6 +754,7 @@
       btn.textContent = 'Placing Order...';
 
       const payload = {
+        action: 'place_order',
         customer: {
           name: document.getElementById('custName').value.trim(),
           phone: document.getElementById('custPhone').value.trim(),
@@ -509,13 +769,7 @@
       };
 
       try {
-        // text/plain avoids CORS preflight issues with Google Apps Script
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
+        const data = await apiPost(payload);
         if (data.status !== 'success') throw new Error(data.message);
 
         alert(`Order Confirmed!\nOrder ID: ${data.order_id}\nTotal: ₹${data.total_inr}`);
@@ -523,7 +777,7 @@
         saveCart();
         document.getElementById('checkoutForm').reset();
         closeModal('cartDrawer');
-        initStore(); // Refresh live stock counts from Google Sheets
+        initStore(); // Refreshes stock + updates logged-in user's Order History
       } catch (err) {
         alert(`Order failed: ${err.message}`);
       } finally {

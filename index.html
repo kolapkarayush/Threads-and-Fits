@@ -105,7 +105,10 @@
     .modal-thumb.active, .modal-thumb:hover { border-color: var(--accent); opacity: 1; }
 
     .card-body { padding: 1rem; display: flex; flex-direction: column; flex: 1; }
+    .card-cat-row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
     .card-cat { font-size: 0.75rem; color: var(--accent); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+    .card-rating { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .card-rating strong { color: var(--text); }
     .card-title { font-size: 1.05rem; font-weight: 700; margin: 0.25rem 0; color: var(--text); }
     .price-row { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.75rem; }
     .price { font-weight: 800; font-size: 1.1rem; color: var(--accent); }
@@ -131,7 +134,7 @@
     .overlay.open { display: flex; }
     .modal {
       background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 1.5rem; position: relative;
+      max-width: 520px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 1.5rem; position: relative;
     }
     .close-btn {
       position: absolute; top: 1rem; right: 1rem; background: none; border: none;
@@ -148,6 +151,54 @@
     .chip.selected { border-color: var(--accent); background: var(--accent); color: var(--accent-text); font-weight: 700; }
     .chip.oos { opacity: 0.35; text-decoration: line-through; cursor: not-allowed; }
     .stock-note { font-size: 0.85rem; margin-bottom: 1rem; font-weight: 600; }
+
+    /* Reviews Section inside Product Modal */
+    .reviews-section {
+      margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border);
+    }
+    .reviews-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.9rem;
+    }
+    .reviews-header h3 { font-size: 1rem; }
+    .write-rev-btn {
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+      padding: 0.35rem 0.75rem; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    .write-rev-btn:hover { border-color: var(--accent); }
+    .review-form {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 1rem; margin-bottom: 1rem;
+    }
+    .star-picker { display: flex; gap: 0.35rem; margin-bottom: 0.75rem; }
+    .star-btn {
+      background: none; border: none; font-size: 1.5rem; cursor: pointer;
+      color: var(--border); line-height: 1; padding: 0; transition: transform 0.1s ease;
+    }
+    .star-btn.active { color: var(--accent); }
+    .star-btn:hover { transform: scale(1.12); }
+    .photo-preview-wrap { margin-top: 0.5rem; display: none; align-items: center; gap: 0.65rem; }
+    .photo-preview-wrap img {
+      width: 60px; height: 60px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border);
+    }
+    .review-list { display: flex; flex-direction: column; gap: 0.75rem; }
+    .review-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.85rem; font-size: 0.86rem;
+    }
+    .review-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem; }
+    .review-stars { color: var(--accent); letter-spacing: 0.08em; font-size: 0.9rem; }
+    .review-meta { font-size: 0.75rem; color: var(--muted); }
+    .review-text { color: var(--text); margin-top: 0.35rem; white-space: pre-line; }
+    .review-photo {
+      margin-top: 0.6rem; width: 96px; height: 96px; object-fit: cover;
+      border-radius: 8px; border: 1px solid var(--border); cursor: pointer; display: block;
+    }
+
+    /* Photo Lightbox */
+    .lightbox-img {
+      max-width: 92vw; max-height: 85vh; border-radius: 10px;
+      border: 1px solid var(--border); object-fit: contain;
+    }
 
     /* Drawers */
     .drawer-overlay { justify-content: flex-end; padding: 0; }
@@ -187,11 +238,12 @@
     /* Forms */
     .form-group { margin-bottom: 0.75rem; }
     .form-group label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--muted); }
-    .form-group input, .form-group select {
+    .form-group input, .form-group select, .form-group textarea {
       width: 100%; padding: 0.65rem; background: var(--surface-2); color: var(--text);
       border: 1px solid var(--border); border-radius: 6px; font-size: 0.9rem;
     }
-    .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--accent); }
+    .form-group textarea { resize: vertical; min-height: 76px; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: var(--accent); }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
     .status-msg { text-align: center; padding: 3rem 1rem; color: var(--muted); }
     .auth-msg { font-size: 0.85rem; margin-bottom: 0.75rem; min-height: 1.2rem; }
@@ -221,7 +273,7 @@
     </div>
   </main>
 
-  <!-- Product Variant Modal -->
+  <!-- Product Variant & Reviews Modal -->
   <div class="overlay" id="productModal">
     <div class="modal">
       <button class="close-btn" onclick="closeModal('productModal')">×</button>
@@ -243,7 +295,53 @@
       </div>
       <div class="stock-note" id="stockNote"></div>
       <button class="btn" id="addToCartBtn" onclick="addSelectedToCart()">Add to Cart</button>
+
+      <!-- Customer Reviews Section -->
+      <div class="reviews-section">
+        <div class="reviews-header">
+          <h3 id="reviewsHeading">Customer Reviews</h3>
+          <button type="button" class="write-rev-btn" onclick="toggleReviewForm()">+ Write a Review</button>
+        </div>
+
+        <form class="review-form" id="reviewForm" onsubmit="submitReview(event)" style="display:none;">
+          <div class="form-group">
+            <label>Your Rating *</label>
+            <div class="star-picker" id="starPicker">
+              <button type="button" class="star-btn active" onclick="setReviewRating(1)">★</button>
+              <button type="button" class="star-btn active" onclick="setReviewRating(2)">★</button>
+              <button type="button" class="star-btn active" onclick="setReviewRating(3)">★</button>
+              <button type="button" class="star-btn active" onclick="setReviewRating(4)">★</button>
+              <button type="button" class="star-btn active" onclick="setReviewRating(5)">★</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Your Name *</label><input type="text" id="revName" required /></div>
+            <div class="form-group"><label>Email (optional)</label><input type="email" id="revEmail" /></div>
+          </div>
+          <div class="form-group">
+            <label>Your Review *</label>
+            <textarea id="revComment" required placeholder="How's the fit, fabric, and quality?"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Add a Photo (optional)</label>
+            <input type="file" id="revPhoto" accept="image/*" onchange="handleReviewPhotoSelect(event)" />
+            <div class="photo-preview-wrap" id="revPhotoPreviewWrap">
+              <img id="revPhotoPreview" src="" alt="Preview" />
+              <button type="button" class="link-btn" style="margin-top:0;" onclick="clearReviewPhoto()">Remove photo</button>
+            </div>
+          </div>
+          <div class="auth-msg" id="revMsg" style="margin-bottom:0.5rem;"></div>
+          <button type="submit" class="btn" id="submitRevBtn">Post Review</button>
+        </form>
+
+        <div class="review-list" id="reviewList"></div>
+      </div>
     </div>
+  </div>
+
+  <!-- Photo Lightbox Modal -->
+  <div class="overlay" id="photoLightbox" onclick="closeModal('photoLightbox')">
+    <img class="lightbox-img" id="lightboxImg" src="" alt="Customer review photo" referrerpolicy="no-referrer" />
   </div>
 
   <!-- Login Modal (Email OTP) -->
@@ -332,13 +430,21 @@
     let allProducts = [];
     let activeCategory = 'All';
     let cart = JSON.parse(localStorage.getItem('tf_cart') || '[]');
-    let authSession = JSON.parse(localStorage.getItem('tf_session') || 'null'); // { email, token }
+    let authSession = JSON.parse(localStorage.getItem('tf_session') || 'null');
     let currentUser = null;
     let userOrders = [];
     let activeProduct = null;
     let selectedVariant = null;
+    let reviewRating = 5;
+    let reviewPhotoPayload = null; // { base64, mimeType }
 
     const PLACEHOLDER_IMG = 'https://placehold.co/600x750/eeeeee/555555?text=Threads+%26+Fits';
+
+    function escapeHtml(str) {
+      const d = document.createElement('div');
+      d.textContent = String(str || '');
+      return d.innerHTML.replace(/"/g, '\x26quot;').replace(/'/g, '\x26#39;');
+    }
 
     async function apiPost(payload) {
       const res = await fetch(API_URL, {
@@ -377,6 +483,175 @@
         document.getElementById('productGrid').innerHTML =
           `<div class="status-msg" style="color:var(--danger);">Failed to load store: ${err.message}</div>`;
       }
+    }
+
+    // ==========================================
+    // CUSTOMER REVIEWS & PHOTO COMPRESSION
+    // ==========================================
+    function getAverageRating(reviews) {
+      if (!reviews || !reviews.length) return null;
+      const sum = reviews.reduce((acc, r) => acc + (Number(r.rating) || 0), 0);
+      return (sum / reviews.length).toFixed(1);
+    }
+
+    function renderStars(count) {
+      const n = Math.min(5, Math.max(1, Math.round(Number(count) || 5)));
+      return '★'.repeat(n) + '☆'.repeat(5 - n);
+    }
+
+    function renderProductReviews() {
+      const reviews = (activeProduct && activeProduct.reviews) ? activeProduct.reviews : [];
+      const avg = getAverageRating(reviews);
+      document.getElementById('reviewsHeading').textContent = avg
+        ? `Customer Reviews (${reviews.length} • ★ ${avg})`
+        : 'Customer Reviews';
+
+      const listEl = document.getElementById('reviewList');
+      if (!reviews.length) {
+        listEl.innerHTML = '<div style="font-size:0.85rem; color:var(--muted); padding:0.5rem 0;">No reviews yet. Be the first to review this item!</div>';
+        return;
+      }
+
+      listEl.innerHTML = reviews.map(r => `
+        <div class="review-card">
+          <div class="review-top">
+            <strong>${escapeHtml(r.reviewer_name)}</strong>
+            <span class="review-stars">${renderStars(r.rating)}</span>
+          </div>
+          <div class="review-meta">${escapeHtml(r.created_at)}</div>
+          <div class="review-text">${escapeHtml(r.comment)}</div>
+          ${r.photo_url ? `<img class="review-photo" src="${r.photo_url}" alt="Customer review photo" loading="lazy" referrerpolicy="no-referrer" onclick="openLightbox('${r.photo_url}')" onerror="this.remove()" />` : ''}
+        </div>
+      `).join('');
+    }
+
+    function toggleReviewForm() {
+      const form = document.getElementById('reviewForm');
+      const isHidden = form.style.display === 'none';
+      form.style.display = isHidden ? 'block' : 'none';
+      document.getElementById('revMsg').textContent = '';
+
+      if (isHidden && currentUser) {
+        if (currentUser.name && !document.getElementById('revName').value) {
+          document.getElementById('revName').value = currentUser.name;
+        }
+        if (currentUser.email && !document.getElementById('revEmail').value) {
+          document.getElementById('revEmail').value = currentUser.email;
+        }
+      }
+    }
+
+    function setReviewRating(val) {
+      reviewRating = val;
+      document.querySelectorAll('#starPicker .star-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx < val);
+      });
+    }
+
+    function compressImage(file, maxWidth = 1000, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Could not read image file.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image file.'));
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve({
+              dataUrl,
+              base64: dataUrl.split(',')[1],
+              mimeType: 'image/jpeg'
+            });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleReviewPhotoSelect(e) {
+      const file = e.target.files[0];
+      if (!file) {
+        clearReviewPhoto();
+        return;
+      }
+      const msg = document.getElementById('revMsg');
+      msg.style.color = 'var(--muted)';
+      msg.textContent = 'Preparing photo...';
+
+      try {
+        const compressed = await compressImage(file);
+        reviewPhotoPayload = { base64: compressed.base64, mimeType: compressed.mimeType };
+        document.getElementById('revPhotoPreview').src = compressed.dataUrl;
+        document.getElementById('revPhotoPreviewWrap').style.display = 'flex';
+        msg.textContent = '';
+      } catch (err) {
+        clearReviewPhoto();
+        msg.style.color = 'var(--danger)';
+        msg.textContent = err.message;
+      }
+    }
+
+    function clearReviewPhoto() {
+      reviewPhotoPayload = null;
+      document.getElementById('revPhoto').value = '';
+      document.getElementById('revPhotoPreviewWrap').style.display = 'none';
+      document.getElementById('revPhotoPreview').src = '';
+    }
+
+    async function submitReview(e) {
+      e.preventDefault();
+      if (!activeProduct) return;
+
+      const btn = document.getElementById('submitRevBtn');
+      const msg = document.getElementById('revMsg');
+      btn.disabled = true;
+      btn.textContent = reviewPhotoPayload ? 'Uploading Photo & Posting...' : 'Posting Review...';
+      msg.textContent = '';
+
+      const payload = {
+        action: 'submit_review',
+        product_id: activeProduct.product_id,
+        reviewer_name: document.getElementById('revName').value.trim(),
+        email: document.getElementById('revEmail').value.trim(),
+        rating: reviewRating,
+        comment: document.getElementById('revComment').value.trim(),
+        photo_base64: reviewPhotoPayload ? reviewPhotoPayload.base64 : '',
+        photo_mime: reviewPhotoPayload ? reviewPhotoPayload.mimeType : ''
+      };
+
+      try {
+        const data = await apiPost(payload);
+        if (data.status !== 'success') throw new Error(data.message);
+
+        if (!activeProduct.reviews) activeProduct.reviews = [];
+        activeProduct.reviews.unshift(data.review);
+
+        document.getElementById('reviewForm').reset();
+        clearReviewPhoto();
+        setReviewRating(5);
+        document.getElementById('reviewForm').style.display = 'none';
+
+        renderProductReviews();
+        renderProducts();
+      } catch (err) {
+        msg.style.color = 'var(--danger)';
+        msg.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Post Review';
+      }
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('photoLightbox').classList.add('open');
     }
 
     // ==========================================
@@ -490,10 +765,10 @@
       const p = currentUser;
       const addr = [p.address, p.city, p.state, p.pincode].filter(Boolean).join(', ');
       document.getElementById('accountProfile').innerHTML = `
-        <div style="font-weight:700; font-size:1rem;">${p.name || 'Welcome!'}</div>
-        <div style="color:var(--muted);">${p.email}</div>
-        ${p.phone ? `<div style="margin-top:0.35rem;">Phone: ${p.phone}</div>` : ''}
-        ${addr ? `<div style="color:var(--muted); margin-top:0.2rem;">${addr}</div>` : '<div style="color:var(--muted); margin-top:0.35rem;">Your shipping address will be saved on your first order.</div>'}
+        <div style="font-weight:700; font-size:1rem;">${escapeHtml(p.name) || 'Welcome!'}</div>
+        <div style="color:var(--muted);">${escapeHtml(p.email)}</div>
+        ${p.phone ? `<div style="margin-top:0.35rem;">Phone: ${escapeHtml(p.phone)}</div>` : ''}
+        ${addr ? `<div style="color:var(--muted); margin-top:0.2rem;">${escapeHtml(addr)}</div>` : '<div style="color:var(--muted); margin-top:0.35rem;">Your shipping address will be saved on your first order.</div>'}
       `;
 
       const ordersEl = document.getElementById('accountOrders');
@@ -505,17 +780,17 @@
       ordersEl.innerHTML = userOrders.map(o => `
         <div class="order-card">
           <div class="order-top">
-            <strong>${o.order_id}</strong>
-            <span class="status-pill">${o.order_status}</span>
+            <strong>${escapeHtml(o.order_id)}</strong>
+            <span class="status-pill">${escapeHtml(o.order_status)}</span>
           </div>
-          <div style="color:var(--muted); margin-bottom:0.4rem;">${o.order_date} • ${o.payment_method} (${o.payment_status})</div>
+          <div style="color:var(--muted); margin-bottom:0.4rem;">${escapeHtml(o.order_date)} • ${escapeHtml(o.payment_method)} (${escapeHtml(o.payment_status)})</div>
           <div style="margin-bottom:0.35rem;">
-            ${o.items.map(i => `${i.sku} × ${i.qty}`).join('<br/>')}
+            ${o.items.map(i => `${escapeHtml(i.sku)} × ${i.qty}`).join('<br/>')}
           </div>
           <div style="display:flex; justify-content:space-between; font-weight:700; border-top:1px solid var(--border); padding-top:0.4rem;">
             <span>Total</span><span>₹${o.total_inr}</span>
           </div>
-          ${o.tracking_number ? `<div style="margin-top:0.35rem; color:var(--success); font-size:0.8rem;">Tracking: ${o.tracking_number}</div>` : ''}
+          ${o.tracking_number ? `<div style="margin-top:0.35rem; color:var(--success); font-size:0.8rem;">Tracking: ${escapeHtml(o.tracking_number)}</div>` : ''}
         </div>
       `).join('');
     }
@@ -583,20 +858,24 @@
         const imgPrimary = (p.image_primary && p.image_primary.startsWith('http')) ? p.image_primary : PLACEHOLDER_IMG;
         const imgSecondary = (p.image_secondary && p.image_secondary.startsWith('http')) ? p.image_secondary : '';
         const totalStock = p.variants.reduce((sum, v) => sum + v.stock_qty, 0);
+        const avg = getAverageRating(p.reviews);
         return `
           <div class="card">
             <div class="card-img-wrap">
-              <img src="${imgPrimary}" alt="${p.name}" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='${PLACEHOLDER_IMG}'" />
-              ${imgSecondary ? `<img class="card-img-secondary" src="${imgSecondary}" alt="${p.name} alternate view" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />` : ''}
+              <img src="${imgPrimary}" alt="${escapeHtml(p.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.src='${PLACEHOLDER_IMG}'" />
+              ${imgSecondary ? `<img class="card-img-secondary" src="${imgSecondary}" alt="${escapeHtml(p.name)} alternate view" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" />` : ''}
             </div>
             <div class="card-body">
-              <div class="card-cat">${p.category} • ${p.gender}</div>
-              <div class="card-title">${p.name}</div>
+              <div class="card-cat-row">
+                <div class="card-cat">${escapeHtml(p.category)} • ${escapeHtml(p.gender)}</div>
+                ${avg ? `<div class="card-rating"><strong>★ ${avg}</strong> (${p.reviews.length})</div>` : ''}
+              </div>
+              <div class="card-title">${escapeHtml(p.name)}</div>
               <div class="price-row">
                 <span class="price">₹${p.price_inr}</span>
                 ${p.compare_at_price_inr > p.price_inr ? `<span class="compare">₹${p.compare_at_price_inr}</span>` : ''}
               </div>
-              <p class="card-desc">${p.description}</p>
+              <p class="card-desc">${escapeHtml(p.description)}</p>
               <button class="btn" onclick="openProductModal('${p.product_id}')" ${totalStock <= 0 ? 'disabled' : ''}>
                 ${totalStock > 0 ? 'Select Size & Color' : 'Sold Out'}
               </button>
@@ -633,6 +912,13 @@
 
       selectedVariant = activeProduct.variants.find(v => v.stock_qty > 0) || null;
       renderVariantChips();
+
+      document.getElementById('reviewForm').style.display = 'none';
+      document.getElementById('reviewForm').reset();
+      clearReviewPhoto();
+      setReviewRating(5);
+      renderProductReviews();
+
       document.getElementById('productModal').classList.add('open');
     }
 
@@ -649,7 +935,7 @@
         const isSel = selectedVariant && selectedVariant.sku === v.sku;
         return `<button class="chip ${isSel ? 'selected' : ''} ${isOos ? 'oos' : ''}"
           ${isOos ? 'disabled' : `onclick="selectVariant('${v.sku}')"`}>
-          ${v.color} / ${v.size}
+          ${escapeHtml(v.color)} / ${escapeHtml(v.size)}
         </button>`;
       }).join('');
 
@@ -714,8 +1000,8 @@
       list.innerHTML = cart.map((item, idx) => `
         <div class="cart-item">
           <div>
-            <div style="font-weight:600; font-size:0.95rem;">${item.name}</div>
-            <div style="font-size:0.8rem; color:var(--muted);">${item.variantLabel} • ₹${item.price}</div>
+            <div style="font-weight:600; font-size:0.95rem;">${escapeHtml(item.name)}</div>
+            <div style="font-size:0.8rem; color:var(--muted);">${escapeHtml(item.variantLabel)} • ₹${item.price}</div>
             <div class="qty-controls">
               <button class="qty-btn" onclick="updateQty(${idx}, -1)">-</button>
               <span>${item.qty}</span>
@@ -777,7 +1063,7 @@
         saveCart();
         document.getElementById('checkoutForm').reset();
         closeModal('cartDrawer');
-        initStore(); // Refreshes stock + updates logged-in user's Order History
+        initStore();
       } catch (err) {
         alert(`Order failed: ${err.message}`);
       } finally {
